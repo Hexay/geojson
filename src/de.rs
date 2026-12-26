@@ -439,7 +439,7 @@ where
                     ));
                 }
             } else if key == "geometry" {
-                if let JsonValue::Object(_) = value {
+                if let JsonValue::Object(_) | JsonValue::Null = value {
                     hash_map.insert("geometry".to_string(), value);
                 } else {
                     return Err(Error::custom(
@@ -461,7 +461,7 @@ where
                     for (prop_key, prop_value) in properties {
                         hash_map.insert(prop_key, prop_value);
                     }
-                } else {
+                } else if !value.is_null() {
                     return Err(Error::custom("GeoJSON Feature had unexpected `properties`"));
                 }
             } else {
@@ -902,6 +902,22 @@ pub(crate) mod tests {
         });
 
         assert_eq!(actual_output_json, expected_output_json);
+    }
+
+    #[test]
+    fn null_geometry_and_properties() {
+        use serde::Deserialize;
+
+        #[derive(Deserialize)]
+        struct MyStruct {
+            geometry: Option<crate::Geometry>,
+            name: Option<String>,
+        }
+
+        let feature = r#"{"type":"Feature","geometry":null,"properties":null}"#;
+        let my_struct: MyStruct = deserialize_single_feature(feature.as_bytes()).unwrap();
+        assert!(my_struct.geometry.is_none());
+        assert!(my_struct.name.is_none());
     }
 
     #[cfg(feature = "geo-types")]

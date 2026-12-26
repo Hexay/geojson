@@ -12,6 +12,7 @@
 * Return `Error::PositionTooShort` instead of panicking when converting a `GeometryValue`
   that contains a position with fewer than two elements to a `geo_types` geometry
   * <https://github.com/georust/geojson/issues/283>
+* Accept `null` as geometry and properties when deserializing features to a custom struct.
 
 ## v1.0.0 - 2025-03-16
 
